@@ -1,0 +1,32 @@
+{
+  "resources/css/app.css": {
+    "file": "assets/app-uSMW_kRu.css",
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "name": "app",
+    "names": [
+      "app.css"
+    ]
+  },
+  "resources/css/crm.css": {
+    "file": "assets/crm-Csj7d8MV.css",
+    "src": "resources/css/crm.css",
+    "isEntry": true,
+    "name": "crm",
+    "names": [
+      "crm.css"
+    ]
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-DxLS4tUb.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/crm/app.js": {
+    "file": "assets/app-CpMnQr7P.js",
+    "name": "app",
+    "src": "resources/js/crm/app.js",
+    "isEntry": true
+  }
+}

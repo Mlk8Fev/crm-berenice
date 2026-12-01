@@ -1,0 +1,16 @@
+{{ [
+    'login' => 'Connexion',
+    'logout' => 'Déconnexion',
+    'login.locked' => 'Connexion bloquée (trop d’essais)',
+    'password.reset' => 'Mot de passe réinitialisé par e-mail',
+    'password.first_change' => 'Mot de passe provisoire remplacé',
+    'password.change' => 'Mot de passe modifié',
+    'sessions.logout_others' => 'Autres appareils déconnectés',
+    'workspace.create' => 'Espace créé',
+    'workspace.suspend' => 'Espace suspendu',
+    'workspace.reactivate' => 'Espace réactivé',
+    'workspace.reset_password' => 'Nouveau mot de passe provisoire',
+    'workspace.delete' => 'Espace supprimé',
+    'crm.import' => 'Import de données',
+    'crm.export' => 'Export de données',
+][$action] ?? $action }}
