@@ -1,29 +1,5 @@
-{{-- Markup de l'ancien CRM, repris tel quel. --}}
+{{-- Calques de l'ancien CRM (alerte, tiroir, toast, dialogues), repris tels quels : le JS les pilote par leur id. --}}
 @verbatim
-<div class="wrap">
-  <header class="top">
-    <div>
-      <h1>Mon espace</h1>
-      <div class="sub" id="today"></div>
-    </div>
-    <div class="row-actions" id="actions"></div>
-  </header>
-  <div id="banner"></div>
-  <div class="strip" id="strip"></div>
-  <nav class="tabs" role="tablist" id="tabs">
-    <button role="tab" data-v="agenda" aria-selected="true">Ma journée</button>
-    <button role="tab" data-v="taches" aria-selected="false">Tâches</button>
-    <button role="tab" data-v="comptes" aria-selected="false">Grands comptes</button>
-    <span class="sep" aria-hidden="true"></span>
-    <button role="tab" data-v="relances" aria-selected="false">Relances</button>
-    <button role="tab" data-v="pipeline" aria-selected="false">Pipeline</button>
-    <button role="tab" data-v="base" aria-selected="false">Shops & enseignes</button>
-    <button role="tab" data-v="script" aria-selected="false">Script & objections</button>
-    <button role="tab" data-v="messages" aria-selected="false">Messages</button>
-    <button role="tab" data-v="stats" aria-selected="false">Tableau de bord</button>
-  </nav>
-  <main id="view"><div class="list"><div class="empty">Chargement de ton espace…</div></div></main>
-</div>
 <div class="alert" id="alert" role="alert" hidden></div>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true"></aside>

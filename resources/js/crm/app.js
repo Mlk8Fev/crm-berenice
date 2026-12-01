@@ -3,6 +3,19 @@ import './legacy.js';
 import { importData, normalizeImport } from './bridge.js';
 
 const $ = (s) => document.querySelector(s);
+
+/* Titre de la barre du haut = module actif (l'ancien CRM tient aria-selected à jour dans #tabs). */
+const syncTitle = () => {
+    const active = document.querySelector('#tabs button[aria-selected="true"]');
+    if (!active) return;
+    const label = active.textContent.trim();
+    if ($('#viewTitle').textContent !== label) {
+        $('#viewTitle').textContent = label;
+        document.title = label + ' · ' + document.title.split(' · ').slice(-1)[0];
+    }
+};
+new MutationObserver(syncTitle).observe($('#tabs'), { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+syncTitle();
 const LABELS = { prospects: 'Shops & enseignes', taches: 'Tâches', comptes: 'Grands comptes', tickets: 'Tickets' };
 
 const dlg = $('#importDlg');

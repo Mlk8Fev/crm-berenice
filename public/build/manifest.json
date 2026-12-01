@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-uSMW_kRu.css",
+    "file": "assets/app-B_1y-yO6.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -9,7 +9,7 @@
     ]
   },
   "resources/css/crm.css": {
-    "file": "assets/crm-Csj7d8MV.css",
+    "file": "assets/crm-DCG0YNhR.css",
     "src": "resources/css/crm.css",
     "isEntry": true,
     "name": "crm",
@@ -24,7 +24,7 @@
     "isEntry": true
   },
   "resources/js/crm/app.js": {
-    "file": "assets/app-CpMnQr7P.js",
+    "file": "assets/app-B11Wl2mA.js",
     "name": "app",
     "src": "resources/js/crm/app.js",
     "isEntry": true
