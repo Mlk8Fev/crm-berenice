@@ -298,10 +298,10 @@ function checkAlerts(now){const run=running();
 
 /* ================= rendu ================= */
 let view="agenda";try{view=localStorage.getItem("yango-tab")||"agenda"}catch(e){}
-let agendaDate=today(), tf={prio:"",cat:""}, filt={q:"",etape:"",segment:"",prio:"",cat:""}, sort={k:"prochaineRelance",dir:1};
+let agendaDate=today(), tf={prio:"",cat:""}, hf={q:"",periode:"30",statut:"",prio:"",cat:""}, hLimit=200, filt={q:"",etape:"",segment:"",prio:"",cat:""}, sort={k:"prochaineRelance",dir:1};
 let dirty=false, rq=0, wake=null; const openDetails=new Set();
 function scheduleRender(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})}
-function viewBusy(){const a=document.activeElement;return!!(a&&$("#view").contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!=="fq")}
+function viewBusy(){const a=document.activeElement;return!!(a&&$("#view").contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!=="fq"&&a.id!=="hq")}
 const dOpen=id=>openDetails.has(id)?"open":"";
 document.addEventListener("toggle",e=>{const d=e.target;if(d.tagName==="DETAILS"&&d.id){d.open?openDetails.add(d.id):openDetails.delete(d.id)}},true);
 
@@ -310,6 +310,8 @@ function stripHtml(){
   if(view==="taches"){const td=today();const L=T();const late=L.filter(t=>t.statut!=="fait"&&tState(t)==="retard").length;
     const todo=L.filter(t=>t.date===td&&t.statut!=="fait");const done=L.filter(t=>t.date===td&&t.statut==="fait").length;
     return `<div class="late"><b>${late}</b><span>En retard</span></div><div><b>${todo.length}</b><span>À faire aujourd'hui</span></div><div class="good"><b>${done}</b><span>Faites aujourd'hui</span></div><div><b>${fmtDur(todo.reduce((s,t)=>s+t.duree,0))}</b><span>De travail planifié restant</span></div>`}
+  if(view==="historique"){const L=histList();const dn=L.filter(t=>t.statut==="fait");const nf=L.length-dn.length;const rate=L.length?Math.round(dn.length*100/L.length):0;
+    return `<div class="good"><b>${dn.length}</b><span>Tâches faites</span></div><div class="${nf?"late":""}"><b>${nf}</b><span>Non faites</span></div><div><b>${rate} %</b><span>Taux de réalisation</span></div><div><b>${fmtDur(dn.reduce((s,t)=>s+spent(t),0))}</b><span>Temps passé sur les tâches faites</span></div>`}
   if(view==="comptes"){const L=C();const td=today();const o=K().filter(t=>t.statut!=="resolu");const bl=o.filter(t=>t.gravite==="Bloquant").length;
     const late=L.filter(c=>c.prochainPoint&&c.prochainPoint<td&&!["pause","resilie"].includes(c.phase)).length;
     return `<div class="good"><b>${L.filter(c=>c.phase==="actif").length}</b><span>Comptes actifs</span></div><div><b>${L.filter(c=>c.phase==="integration").length}</b><span>En intégration</span></div><div class="${bl?"late":""}"><b>${o.length}</b><span>Difficultés ouvertes${bl?`, dont ${bl} bloquante${bl>1?"s":""}`:""}</span></div><div class="${late?"late":""}"><b>${late}</b><span>Points de suivi en retard</span></div>`}
@@ -317,6 +319,7 @@ function stripHtml(){
   return `<button class="late" data-go="late"><b>${b.late.length}</b><span>Relances en retard</span></button><button data-go="today"><b>${b.today.length}</b><span>À appeler aujourd'hui</span></button><button data-go="hot"><b>${hot}</b><span>En Negotiation, Agreed ou Waiting for docs</span></button><button class="good" data-go="stats"><b>${w.appels}<small style="font-size:1rem;color:var(--muted)"> / ${cfg.appels}</small></b><span>Appels cette semaine</span></button>`}
 function actionsHtml(){
   if(view==="agenda"||view==="taches")return `<button class="btn primary" data-act="paste">Coller mon emploi du temps</button><button class="btn" data-act="addTask">Ajouter une tâche</button>`;
+  if(view==="historique")return downloads?`<button class="btn" data-act="exportTasks">Exporter en CSV</button>`:"";
   if(view==="comptes")return `<button class="btn primary" data-act="addCompte">Ajouter un compte</button>`;
   if(view==="messages")return `<button class="btn primary" data-act="addMsg">Nouveau message</button>`;
   return `<button class="btn primary" data-act="addProspect">Ajouter une enseigne</button><button class="btn" data-act="pasteList">Coller une liste</button>${downloads?`<button class="btn" data-act="export">Exporter en CSV</button>`:""}`}
@@ -328,10 +331,10 @@ function render(force){applyStatuts();
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===view));
   if(dKind&&DCOL[dKind]&&dId&&!String(dId).startsWith("new")&&!store[DCOL[dKind]].has(dId))closeDrawer();
   if(!force&&viewBusy()){dirty=true;return}
-  dirty=false;const f=document.activeElement&&document.activeElement.id;const caret=f==="fq"?document.activeElement.selectionStart:null;
+  dirty=false;const f=document.activeElement&&document.activeElement.id;const caret=(f==="fq"||f==="hq")?document.activeElement.selectionStart:null;
   const ready=mode==="local"||(mode==="db"&&loaded.size>=COLS.length);
   $("#view").innerHTML=ready?VIEWS[view]():`<div class="list"><div class="empty">Chargement de ton espace…</div></div>`;
-  if(f==="fq"){const el=$("#fq");if(el){el.focus();if(caret!=null)el.setSelectionRange(caret,caret)}}
+  if(f==="fq"||f==="hq"){const el=$("#"+f);if(el){el.focus();if(caret!=null)el.setSelectionRange(caret,caret)}}
   tick(true)}
 function setView(v){view=v;try{localStorage.setItem("yango-tab",v)}catch(e){}render(true);window.scrollTo({top:0})}
 $("#view").addEventListener("focusout",()=>setTimeout(()=>{if(dirty&&!viewBusy())render()},0));
@@ -408,6 +411,28 @@ VIEWS.taches=function(){const td=today(),tm=addDays(td,1),wk=addDays(td,7);
   for(const[k,t,list,cls]of G){if(!list.length&&k!=="today")continue;list.sort(ord);
     h+=`<section class="group ${cls||""}"><h2>${t}<small>${list.length}</small>${k==="late"?`<button class="btn small" data-act="lateToToday">Replacer aujourd'hui à partir de maintenant</button>`:""}</h2><div class="list">${list.length?list.map(x=>trow(x,true)).join(""):`<div class="empty">Rien à faire pour l'instant.</div>`}</div></section>`}
   if(done.length)h+=`<details id="doneToday" ${dOpen("doneToday")}><summary>Faites aujourd'hui (${done.length})</summary><div class="list" style="margin-top:8px">${done.sort(ord).map(x=>trow(x,false)).join("")}</div></details>`;
+  return h};
+
+
+/* ---------- vue : Historique des tâches ---------- */
+const HPER=[{k:"7",l:"7 derniers jours"},{k:"30",l:"30 derniers jours"},{k:"90",l:"3 derniers mois"},{k:"365",l:"12 derniers mois"},{k:"all",l:"Depuis le début"}];
+const HST=[{k:"fait",l:"Faites"},{k:"non_fait",l:"Non faites"}];
+function histList(){const td=today();const from=hf.periode==="all"?"":addDays(td,-(+hf.periode)+1);const q=norm(hf.q);
+  return T().filter(t=>t.date&&t.date<=td&&(!from||t.date>=from)
+    &&(!hf.statut||(hf.statut==="fait")===(t.statut==="fait"))
+    &&(!hf.prio||t.priorite===hf.prio)&&(!hf.cat||t.categorie===hf.cat)
+    &&(!q||norm([t.titre,t.notes,linkName(t),t.categorie].join(" ")).includes(q)))
+  .sort((a,b)=>b.date.localeCompare(a.date)||((a.debut??9999)-(b.debut??9999)))}
+const spent=t=>t.dureeReelle||t.duree||0;
+VIEWS.historique=function(){const L=histList();
+  let h=`<div class="filters"><input id="hq" type="search" placeholder="Rechercher une tâche, une enseigne, une note…" value="${esc(hf.q)}" aria-label="Rechercher dans l'historique">
+  <select id="hP" aria-label="Période">${opts(HPER,hf.periode)}</select><select id="hS" aria-label="Statut">${opts(HST,hf.statut,"Faites et non faites")}</select>
+  <select id="hPr" aria-label="Priorité">${opts(PRIOS,hf.prio,"Toutes priorités")}</select><select id="hC" aria-label="Type">${opts(CATS,hf.cat,"Tous les types")}</select></div>`;
+  if(!L.length)return h+`<div class="list"><div class="empty">${T().length?"Aucune tâche ne correspond à ces filtres sur cette période.":"Ton historique est vide pour l'instant. Les tâches apparaîtront ici jour après jour."}</div></div>`;
+  const shown=L.slice(0,hLimit);const days=new Map();shown.forEach(t=>{if(!days.has(t.date))days.set(t.date,[]);days.get(t.date).push(t)});
+  for(const[d,list]of days){const all=L.filter(t=>t.date===d);const dn=all.filter(t=>t.statut==="fait");
+    h+=`<section class="group"><h2>${esc(dayLabel(d))}<small>${dn.length}/${all.length} faite${dn.length>1?"s":""}${dn.length?" · "+fmtDur(dn.reduce((s,t)=>s+spent(t),0)):""}</small></h2><div class="list">${list.map(x=>trow(x,false)).join("")}</div></section>`}
+  if(L.length>shown.length)h+=`<div class="row-actions" style="justify-content:center;margin-top:12px"><button class="btn" data-act="histMore">Afficher plus (${L.length-shown.length} restante${L.length-shown.length>1?"s":""})</button></div>`;
   return h};
 
 /* ---------- vue : Grands comptes ---------- */
@@ -981,6 +1006,10 @@ function importPasteOld(){const lines=$("#pasteTxt").value.split(/\r?\n/).map(l=
   for(const l of lines){const c=l.split(l.includes("\t")?"\t":";").map(x=>x.trim().replace(/^"|"$/g,""));if(!c[0]||/^enseigne$/i.test(c[0]))continue;
     put("prospects",{...blankProspect(),id:newId()+n,enseigne:c[0],adresse:c[1]||"",commune:c[2]||"",tel1:c[3]||"",email:c[4]||"",joignabilite:c[3]?"Numéro OK":"Numéro à trouver"});n++}
   $("#pasteDlg").close();$("#pasteTxt").value="";toast(n?`${n} enseigne${n>1?"s":""} ajoutée${n>1?"s":""} pour aujourd'hui.`:"Aucune ligne reconnue.")}
+async function exportTasksCsv(){if(!downloads)return;const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const H=["Date","Début","Fin","Tâche","Type","Priorité","Statut","Durée prévue (min)","Durée réelle (min)","Liée à","Notes"];
+  const R=histList().map(t=>[t.date,hm(t.debut),t.debut!=null?hm(t.debut+t.duree):"",t.titre,t.categorie,t.priorite,t.statut==="fait"?"Faite":"Non faite",t.duree,t.dureeReelle||"",linkName(t),t.notes].map(q).join(";"));
+  try{await downloads.save({filename:`historique-taches-${today()}.csv`,data:"﻿"+[H.map(q).join(";"),...R].join("\r\n")});toast("Export enregistré.")}catch(e){if(e&&e.code!=="declined")toast("Export impossible ici.")}}
 async function exportCsv(){if(!downloads)return;const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
   const H=["Enseigne","Segment","Groupe","Adresse","Commune","Nb magasins","Contact","Poste","Téléphone","Autre téléphone","Email","Joignabilité","Statut","Création","Catégorie","Prochaine relance","Prochaine action","Objections","Notes","Historique"];
   const R=P().sort((a,b)=>a.enseigne.localeCompare(b.enseigne)).map(p=>[p.enseigne,p.segment,p.groupe,p.adresse,p.commune,p.magasins,p.contact,p.poste,p.tel1,p.tel2,p.email,p.joignabilite,SL[stOf(p)],CRL[p.creation]||"",p.categorie||"",p.prochaineRelance,p.prochaineAction,(p.objections||[]).map(o=>OLk(o)).join(", "),p.notes,(p.historique||[]).map(h=>`${h.date} ${h.resultat}${h.note?" ("+h.note+")":""}`).join(" | ")].map(q).join(";"));
@@ -1011,7 +1040,7 @@ function doAct(a){
   if(a==="lateOpen")return openLate();
   if(/^(sc|ob)[A-Z]/.test(a))return scriptAct(a);
   if(a==="paste")openSched();else if(a==="addTask")openTask(null);else if(a==="addCompte")openCompte(null);else if(a==="addProspect")openProspect(null);
-  else if(a==="pasteList")openPaste();else if(a==="export")exportCsv();
+  else if(a==="pasteList")openPaste();else if(a==="export")exportCsv();else if(a==="exportTasks")exportTasksCsv();else if(a==="histMore"){hLimit+=200;render(true)}
   else if(a==="example"){const c=makeExample();openCompte(c.id)}
   else if(a==="relancesToAgenda")relancesToAgenda();else if(a==="wake")toggleWake();
   else if(a==="reflowNow"){const n=reflow(today(),{from:ceilNow()});toast(n?`${plural(n,"activité")} replanifiée${n>1?"s":""} à partir de maintenant.`:"Rien à réorganiser.");render(true)}
@@ -1056,10 +1085,11 @@ V.addEventListener("click",e=>{const g=s=>e.target.closest(s);let b;
 V.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.target.id==="qT"){e.preventDefault();return doAct("quickAdd")}
   const r=e.target.closest("[data-task],[data-cid],[data-id]");if(!r||e.target.tagName==="BUTTON")return;
   if(r.dataset.task)openTask(r.dataset.task);else if(r.dataset.cid)openCompte(r.dataset.cid);else openProspect(r.dataset.id)});
-V.addEventListener("input",e=>{if(e.target.id==="fq"){filt.q=e.target.value;render()}});
+V.addEventListener("input",e=>{if(e.target.id==="fq"){filt.q=e.target.value;render()}if(e.target.id==="hq"){hf.q=e.target.value;hLimit=200;render()}});
 V.addEventListener("change",e=>{const m={fe:"etape",fs:"segment",fc:"cat"}[e.target.id];if(m){filt[m]=e.target.value;return render(true)}
   if(e.target.id==="pCat"){pipeCat=e.target.value;return render(true)}if(e.target.id==="kCat"){kCat=e.target.value;return render(true)}
-  if(e.target.id==="tfP"){tf.prio=e.target.value;return render(true)}if(e.target.id==="tfC"){tf.cat=e.target.value;return render(true)}});
+  if(e.target.id==="tfP"){tf.prio=e.target.value;return render(true)}if(e.target.id==="tfC"){tf.cat=e.target.value;return render(true)}
+  const hm2={hP:"periode",hS:"statut",hPr:"prio",hC:"cat"}[e.target.id];if(hm2){hf[hm2]=e.target.value;hLimit=200;return render(true)}});
 $("#scrim").onclick=closeDrawer;document.addEventListener("keydown",e=>{if(e.key==="Escape"&&dKind)closeDrawer()});
 $("#pasteGo").onclick=()=>pasteRows?importPasteRows():previewPaste();$("#pasteCancel").onclick=()=>$("#pasteDlg").close();
 $("#pasteTxt").addEventListener("input",()=>{if(pasteRows){pasteRows=null;$("#pastePrev").innerHTML="";$("#pasteGo").textContent="Vérifier avant d'ajouter"}});

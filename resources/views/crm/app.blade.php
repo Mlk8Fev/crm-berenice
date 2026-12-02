@@ -5,6 +5,7 @@
         'Mon quotidien' => [
             ['agenda', 'Ma journée', 'calendar'],
             ['taches', 'Tâches', 'check-square'],
+            ['historique', 'Historique des tâches', 'history'],
             ['comptes', 'Grands comptes', 'building'],
         ],
         'Prospection' => [
