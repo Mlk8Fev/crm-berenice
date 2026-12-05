@@ -84,10 +84,16 @@ l'artifact : il faut y ajouter le même bouton (le code est en fin de `legacy/CR
 À vérifier d'abord dans hPanel : **PHP 8.2+** (Avancé › Configuration PHP), **accès SSH**, **Git**.
 
 1. **Base de données** : hPanel › Bases de données › créer une base MySQL + utilisateur. Noter nom, utilisateur, mot de passe.
-2. **Code** (via SSH) :
+2. **Code** (via SSH). Le dépôt GitHub est privé : le serveur a besoin d'une clé de déploiement (lecture seule).
+   ```bash
+   ssh-keygen -t ed25519 -C "hostinger-crm" -f ~/.ssh/id_ed25519 -N ""
+   cat ~/.ssh/id_ed25519.pub
+   ```
+   Copier la clé affichée dans GitHub › dépôt `crm-berenice` › Settings › Deploy keys › Add deploy key
+   (ne pas cocher « Allow write access »). Puis :
    ```bash
    cd ~/domains/TON-DOMAINE
-   git clone <dépôt> crm
+   git clone git@github.com:Mlk8Fev/crm-berenice.git crm
    cd crm
    composer install --no-dev --optimize-autoloader
    ```
